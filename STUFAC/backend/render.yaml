@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: saiotaf-backend
+    runtime: python
+    rootDir: STUFAC/backend
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Attach a free Postgres DB (e.g., Neon/Supabase/Render Postgres) via DATABASE_URL
+      # and set USE_SQLITE=false for persistent storage across redeploys.
+      - key: USE_SQLITE
+        value: "true"
+      - key: SAIOTAF_SQLITE_DB
+        value: saiotaf.sqlite3

@@ -1,0 +1,38 @@
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+staticfiles/
+*.log
+
+# Local databases, uploads, archives, backups & ML model weights
+*.db
+*.sqlite3
+*.sqlite3-*
+media/
+**/media/
+models/
+**/models/
+*.zip
+_private_backup_DO_NOT_COMMIT/
+
+# IDE & OS files
+.idea/
+.DS_Store
+Thumbs.db

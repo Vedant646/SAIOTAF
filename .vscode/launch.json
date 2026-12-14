@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: Django Server (Debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/STUFAC/backend/manage.py",
+      "args": [
+        "runserver",
+        "8000"
+      ],
+      "cwd": "${workspaceFolder}/STUFAC/backend",
+      "python": "${workspaceFolder}/STUFAC/backend/.venv/Scripts/python.exe",
+      "django": true,
+      "justMyCode": true
+    },
+    {
+      "name": "Frontend: Edge (localhost:5173)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/STUFAC/student-dashboard/src",
+      "preLaunchTask": "Start Frontend (Vite)"
+    },
+    {
+      "name": "Frontend: Chrome (localhost:5173)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/STUFAC/student-dashboard/src",
+      "preLaunchTask": "Start Frontend (Vite)"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch SAIOTAF Full Stack (Edge)",
+      "configurations": [
+        "Backend: Django Server (Debug)",
+        "Frontend: Edge (localhost:5173)"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "Launch SAIOTAF Full Stack (Chrome)",
+      "configurations": [
+        "Backend: Django Server (Debug)",
+        "Frontend: Chrome (localhost:5173)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
