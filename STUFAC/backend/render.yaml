@@ -2,12 +2,15 @@ services:
   - type: web
     name: saiotaf-backend
     runtime: python
+    plan: free
     rootDir: STUFAC/backend
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 120
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: SAIOTAF_LIGHTWEIGHT_BUILD
+        value: "true"
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: ADMIN_SECRET_KEY
@@ -17,10 +20,22 @@ services:
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
-      # Attach a free Postgres DB (e.g., Neon/Supabase/Render Postgres) via DATABASE_URL
-      # and set USE_SQLITE=false for persistent storage across redeploys.
+        value: "https://saiotaf.vercel.app"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://saiotaf.vercel.app"
       - key: USE_SQLITE
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        value: "https://qrimziyengjjxghobxkd.supabase.co"
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: "saiotaf-files"
+      - key: SUPABASE_STORAGE_PUBLIC
+        value: "false"
+      - key: AUTO_SEED_DEMO
         value: "true"
-      - key: SAIOTAF_SQLITE_DB
-        value: saiotaf.sqlite3
+      - key: SEED_DEMO_ADMIN
+        value: "false"

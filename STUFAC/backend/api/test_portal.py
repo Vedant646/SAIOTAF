@@ -230,6 +230,43 @@ class StudentApprovalFlow(TransactionTestCase):
         self.assertEqual(fac_roles, {Faculty.Role.MODERATOR})
         self.assertFalse(User.objects.filter(faculty_profile__employee_id__startswith="FAC-DEMO-", is_staff=True).exists())
 
+    def test_semantic_fallbacks_when_local_model_unavailable(self):
+        from api import semantic
+
+        sample_opps = [
+            {
+                "id": "1",
+                "title": "Django React Developer",
+                "required_skills": ["Python", "Django", "React"],
+                "description": "Build web apps with Python and React.",
+                "match_score": 100,
+                "explanation": "Matched 3 of 3.",
+            },
+            {
+                "id": "2",
+                "title": "Embedded Firmware",
+                "required_skills": ["C", "RTOS"],
+                "description": "Microcontroller firmware.",
+                "match_score": 0,
+                "explanation": "Matched 0 of 2.",
+            },
+        ]
+
+        # Lightweight TF-IDF fallback when sentence-transformers is absent and no HF token is set
+        opps_tfidf = [dict(o) for o in sample_opps]
+        with patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.dict("os.environ", {"HF_API_TOKEN": "", "HUGGINGFACEHUB_API_TOKEN": ""}):
+            semantic.rank_opportunities("Python Django React web developer", opps_tfidf)
+        self.assertGreater(opps_tfidf[0]["semantic_score"], opps_tfidf[1]["semantic_score"])
+        self.assertIn("TF-IDF", opps_tfidf[0]["model_source"])
+
+        # HF Inference API fallback when HF_API_TOKEN is set
+        opps_hf = [dict(o) for o in sample_opps]
+        with patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.object(semantic, "_hf_inference_similarities", return_value=[0.91, 0.12]):
+            semantic.rank_opportunities("Python Django React", opps_hf)
+        self.assertEqual(opps_hf[0]["semantic_score"], 91)
+        self.assertEqual(opps_hf[1]["semantic_score"], 12)
+        self.assertIn("HF API", opps_hf[0]["model_source"])
+
     def test_admin_auth_revocation_prefixes_and_overrides(self):
         import os
         with patch.dict(os.environ, {"ADMIN_SECRET_KEY": "test-admin-secret-value"}):
