@@ -87,8 +87,10 @@
   background: var(--bg-card) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 12px;
+  max-width: 100%;
   overflow-x: auto !important;
   overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.15) !important;
 }
 
@@ -333,5 +335,12 @@
 .faculty-table tr.table-active td {
   background-color: var(--bg-card-hover) !important;
   color: var(--text-main) !important;
+}
+
+@media (max-width: 768px) {
+  .faculty-card {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
 }
 

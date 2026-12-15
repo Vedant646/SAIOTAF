@@ -124,7 +124,7 @@ export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadR
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1100px', margin: '0 auto' }}>
       
       {/* Header */}
-      <div className="glass-panel" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="glass-panel" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontSize: '1.4rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <FileText color="#38bdf8" /> Resume Parsing & Skill Alignment
@@ -143,7 +143,7 @@ export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadR
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '24px' }}>
         
         {/* Left Column: Drag and Drop Resume Upload (FR-3) */}
         <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -318,7 +318,7 @@ export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadR
               ? safeSkills.length 
               : parsedCount;
             return (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                 <h3 style={{ fontSize: '1.1rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Sparkles size={18} color="#c084fc" /> Verified Skill Matrix ({displaySkillsCount})
                 </h3>
@@ -330,7 +330,7 @@ export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadR
           })()}
 
           {/* Add Skill Form */}
-          <form onSubmit={handleAddSkillSubmit} style={{ display: 'flex', gap: '8px' }}>
+          <form onSubmit={handleAddSkillSubmit} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <input
               type="text"
               className="form-control"

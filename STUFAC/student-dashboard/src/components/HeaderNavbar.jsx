@@ -80,7 +80,7 @@ export default function HeaderNavbar({ activeTab, setActiveTab, user, onLogout, 
       borderBottom: '1px solid var(--border-color)',
       transition: 'background 0.3s ease'
     }}>
-      <div style={{
+      <div className="header-inner" style={{
         maxWidth: '1400px',
         margin: '0 auto',
         padding: '0 16px',
@@ -233,7 +233,7 @@ export default function HeaderNavbar({ activeTab, setActiveTab, user, onLogout, 
         </nav>
 
         {/* User Utilities: Theme Toggle, Notifications, User Avatar */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+        <div className="header-utilities" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           
           {/* Light / Dark Mode Switcher Button */}
           <button
@@ -303,7 +303,7 @@ export default function HeaderNavbar({ activeTab, setActiveTab, user, onLogout, 
                 position: 'absolute',
                 top: '48px',
                 right: 0,
-                width: '320px',
+                width: 'min(320px, calc(100vw - 24px))',
                 padding: '16px',
                 zIndex: 200,
                 boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
@@ -391,8 +391,73 @@ export default function HeaderNavbar({ activeTab, setActiveTab, user, onLogout, 
           >
             <LogOut size={18} />
           </button>
+
+          {/* Mobile Hamburger Menu Button */}
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.06)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-main)',
+              cursor: 'pointer',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          className="mobile-nav-drawer animate-fade-in"
+          style={{
+            padding: '12px 16px 16px',
+            borderTop: '1px solid var(--border-color)',
+            background: 'var(--bg-card)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px'
+          }}
+        >
+          {[...primaryNavItems, ...careerToolsItems].map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  textAlign: 'left',
+                  background: isActive ? 'var(--primary)' : 'transparent',
+                  color: isActive ? '#fff' : 'var(--text-main)',
+                  fontWeight: isActive ? 700 : 500,
+                  fontSize: '0.9rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <Icon size={16} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

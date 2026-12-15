@@ -258,7 +258,7 @@ export default function AIRecommendations({ recommendations = [], onApply, resum
           <div className="saiotaf-split-recs">
 
             {/* LEFT: Career Analysis Sidebar */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'sticky', top: '20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'sticky', top: '20px', minWidth: 0 }}>
 
               {/* Score Summary card */}
               <div className="glass-panel" style={{ padding: '18px 20px' }}>
@@ -353,7 +353,7 @@ export default function AIRecommendations({ recommendations = [], onApply, resum
             </div>
 
             {/* RIGHT: Tiered Opportunity Cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
 
               {/* Tier filter tabs */}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -395,7 +395,7 @@ export default function AIRecommendations({ recommendations = [], onApply, resum
                       transition: 'box-shadow 0.2s',
                     }}>
                       {/* Top: Score ring + title + action */}
-                      <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+                      <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                         <ScoreRing score={score} size={60} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           {/* Tier badge */}
@@ -480,7 +480,7 @@ export default function AIRecommendations({ recommendations = [], onApply, resum
                       </button>
 
                       {isExpanded && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '14px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '14px' }}>
                           {[
                             { label: 'Stipend', value: opp.stipend, color: 'var(--accent-emerald, #059669)' },
                             { label: 'Location', value: opp.location, color: 'var(--text-main)' },

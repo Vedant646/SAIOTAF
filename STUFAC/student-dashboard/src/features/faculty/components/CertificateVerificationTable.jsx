@@ -195,10 +195,10 @@ export default function CertificateVerificationTable() {
   return (
     <div>
       {/* Top Header */}
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <h4 className="mb-0 fw-bold" style={{ color: "var(--text-main)" }}>Certificates</h4>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap">
           <select
             className="form-select faculty-select-filter"
             style={{ width: 180 }}

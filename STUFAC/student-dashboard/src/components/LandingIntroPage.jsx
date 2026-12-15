@@ -276,7 +276,7 @@ export default function LandingIntroPage({ onOpenLogin, onOpenRegister }) {
       <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px 24px 60px 24px', width: '100%' }}>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
           gap: '24px'
         }}>
           

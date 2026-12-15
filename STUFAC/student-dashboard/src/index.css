@@ -368,6 +368,15 @@ select option {
   align-items: start;
 }
 
+.mobile-nav-toggle {
+  display: none;
+}
+
+.saiotaf-split-opps > *,
+.saiotaf-split-recs > * {
+  min-width: 0;
+}
+
 @media (max-width: 1180px) {
   .header-brand-subtitle,
   .header-user-name {
@@ -381,6 +390,30 @@ select option {
 }
 
 @media (max-width: 768px) {
+  .header-inner {
+    padding: 0 12px !important;
+    gap: 6px !important;
+  }
+
+  .header-utilities {
+    gap: 5px !important;
+  }
+
+  .header-utilities > button,
+  .header-utilities > div > button {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 4px !important;
+  }
+
+  .desktop-nav {
+    display: none !important;
+  }
+
+  .mobile-nav-toggle {
+    display: flex !important;
+  }
+
   .saiotaf-split-opps,
   .saiotaf-split-recs {
     grid-template-columns: 1fr;

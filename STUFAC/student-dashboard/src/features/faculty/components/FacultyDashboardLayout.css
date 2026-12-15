@@ -73,5 +73,48 @@
 
 .faculty-content {
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: transparent;
+}
+
+.faculty-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .faculty-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    width: 240px;
+    transform: translateX(0);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .faculty-sidebar--collapsed {
+    width: 240px;
+    transform: translateX(-100%);
+  }
+
+  .faculty-sidebar--collapsed .faculty-nav-link span:last-child,
+  .faculty-sidebar--collapsed .faculty-sidebar__brand span {
+    display: inline;
+  }
+
+  .faculty-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (max-width: 480px) {
+  .faculty-topbar-username {
+    display: none;
+  }
 }

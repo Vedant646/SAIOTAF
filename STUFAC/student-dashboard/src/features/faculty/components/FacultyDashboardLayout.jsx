@@ -99,7 +99,9 @@ function decodeJwt(token) {
 export default function FacultyDashboardLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth > 768 : true
+  );
   const [userName, setUserName] = useState("Faculty");
 
   useEffect(() => {
@@ -137,6 +139,14 @@ export default function FacultyDashboardLayout() {
 
   return (
     <div className="faculty-shell d-flex">
+      {sidebarOpen && (
+        <div
+          className="faculty-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside className={`faculty-sidebar ${sidebarOpen ? "" : "faculty-sidebar--collapsed"}`}>
         <Link to="/" className="faculty-sidebar__brand d-flex align-items-center gap-2 px-3 py-3 text-decoration-none" title="Go to Main Landing Page">
@@ -150,6 +160,11 @@ export default function FacultyDashboardLayout() {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={() => {
+                if (typeof window !== "undefined" && window.innerWidth <= 768) {
+                  setSidebarOpen(false);
+                }
+              }}
               className={({ isActive }) =>
                 `nav-link faculty-nav-link d-flex align-items-center gap-2 ${
                   isActive ? "faculty-nav-link--active" : ""
@@ -165,7 +180,7 @@ export default function FacultyDashboardLayout() {
 
       {/* Main content */}
       <div className="faculty-main flex-grow-1 d-flex flex-column" style={{ minWidth: 0 }}>
-        <header className="faculty-topbar d-flex align-items-center justify-content-between px-4 py-2">
+        <header className="faculty-topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-2 gap-2">
           <button
             className="btn btn-secondary d-flex align-items-center justify-content-center"
             onClick={() => setSidebarOpen((prev) => !prev)}
@@ -175,17 +190,17 @@ export default function FacultyDashboardLayout() {
             <Menu size={18} />
           </button>
 
-          <div className="d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center gap-2 gap-md-3">
             <ThemeToggle />
-            <span className="small fw-medium" style={{ color: "var(--text-main)" }}>{userName}</span>
-            <button className="btn btn-outline-danger d-flex align-items-center gap-1.5" onClick={handleLogout} style={{ padding: '8px 16px', borderRadius: '10px' }}>
+            <span className="small fw-medium faculty-topbar-username" style={{ color: "var(--text-main)" }}>{userName}</span>
+            <button className="btn btn-outline-danger d-flex align-items-center gap-1" onClick={handleLogout} style={{ padding: '8px 14px', borderRadius: '10px' }}>
               <LogOut size={16} />
-              <span>Log out</span>
+              <span className="d-none d-sm-inline">Log out</span>
             </button>
           </div>
         </header>
 
-        <main className="faculty-content flex-grow-1 p-4">
+        <main className="faculty-content flex-grow-1 p-3 p-md-4">
           {/* Child route components (StudentVerificationTable, etc.) render here */}
           <Outlet />
         </main>
