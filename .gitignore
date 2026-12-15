@@ -31,6 +31,8 @@ models/
 **/models/
 *.zip
 _private_backup_DO_NOT_COMMIT/
+Project Information File.pdf
+SAIOTAF_Interview_and_Architecture_Guide.pdf
 
 # IDE & OS files
 .idea/
