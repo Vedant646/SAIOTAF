@@ -63,7 +63,7 @@ export default function HeaderNavbar({ activeTab, setActiveTab, user, onLogout, 
 
   const careerToolsItems = [
     { id: 'profile', label: 'Student Profile', icon: User, desc: 'Manage contact & academic info' },
-    { id: 'resume', label: 'Resume & Skills', icon: FileText, desc: 'spaCy NLP parsing & skill tags' },
+    { id: 'resume', label: 'Resume & Skills', icon: FileText, desc: 'Resume parsing & skill tags' },
     { id: 'readiness', label: 'Readiness Score', icon: Award, desc: 'Placement probability & metrics' }
   ];
 

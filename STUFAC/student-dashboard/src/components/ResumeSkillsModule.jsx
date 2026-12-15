@@ -187,7 +187,7 @@ export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadR
             {isUploading ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
                 <RefreshCw size={36} color="var(--accent-cyan)" className="pulse-glow" style={{ animation: 'spin 1.5s linear infinite' }} />
-                <div style={{ color: 'var(--text-main)', fontWeight: 600, fontSize: '0.95rem' }}>spaCy NLP Parsing Engine Running...</div>
+                <div style={{ color: 'var(--text-main)', fontWeight: 600, fontSize: '0.95rem' }}>Parsing Resume &amp; Extracting Skills...</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>Extracting entities, work history & technical skill vectors</div>
               </div>
             ) : (
