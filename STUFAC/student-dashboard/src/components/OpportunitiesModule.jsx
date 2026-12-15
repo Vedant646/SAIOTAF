@@ -13,7 +13,6 @@ import {
   FileText,
   Upload,
   Building,
-  Star,
   ExternalLink,
   ChevronRight,
 } from 'lucide-react';
@@ -23,8 +22,6 @@ export default function OpportunitiesModule({
   applications = [],
   onApply,
   resume = null,
-  skills = [],
-  recommendations = [],
   setActiveTab,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,7 +31,6 @@ export default function OpportunitiesModule({
   const [applyMessage, setApplyMessage] = useState(null);
   const [localApplied, setLocalApplied] = useState(new Set());
   const [applyingId, setApplyingId] = useState(null);
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
 
   const hasResume = Boolean(resume && resume.filename);
 

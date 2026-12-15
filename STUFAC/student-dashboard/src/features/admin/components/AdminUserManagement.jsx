@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { adminApi } from "../api/adminApi";
-import { Search, UserX, Key, Trash2, CheckCircle2, UserCheck, Shield, AlertTriangle } from "lucide-react";
+import { Search, UserX, Key, Trash2, CheckCircle2, UserCheck } from "lucide-react";
 
 export default function AdminUserManagement() {
   const [users, setUsers] = useState([]);

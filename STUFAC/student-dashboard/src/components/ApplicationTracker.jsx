@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, Clock, FileText, AlertTriangle, ShieldCheck, Filter, ChevronRight, ExternalLink, Building } from 'lucide-react';
+import { CheckCircle, Clock, FileText, Filter, Building } from 'lucide-react';
 
 export default function ApplicationTracker({ applications }) {
   const [statusFilter, setStatusFilter] = useState('All');

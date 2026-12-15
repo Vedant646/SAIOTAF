@@ -1,136 +1,93 @@
-# SAIOTAF — Semantic-Aware Intelligent Opportunity & Talent Alignment Framework
+# SAIOTAF — Project Documentation & Setup
 
-A full-stack academic placement and opportunity-matching platform with **Student**, **Faculty / T&P**, and **Super Admin** portals, powered by **Django REST Framework**, **React 19 + Vite**, and local **Sentence-BERT (`all-MiniLM-L6-v2`)** semantic ranking.
-
-> **Portfolio Note:** Screenshots, live demo URLs, and fictional demo accounts are intended to run against seeded synthetic data (`seed_demo_data`) — never commit `.env` secrets, uploaded resumes (`media/`), or local databases containing real student records.
+A final-year IT engineering project built to connect students, faculty placement coordinators, and partner organizations using **React**, **Django REST Framework**, **PostgreSQL**, and **Sentence-BERT (`all-MiniLM-L6-v2`)**.
 
 ---
 
-## Key Features
+## Features Implemented
 
 ### Student Portal (`/`)
-- Institutional registration (`@raisoni.net`) gated by faculty approval before sign-in.
-- Profile management (academic details, CGPA, LinkedIn, GitHub, bio) synced with faculty verification records.
-- PDF/DOCX resume upload (size & ZIP-expansion validated) with boundary-aware skill extraction (avoids false matches like `Java` ↔ `JavaScript` or `C` ↔ `C++`).
-- **AI Career Advisor & Recommendations:** blends local Sentence-BERT (`all-MiniLM-L6-v2`) semantic similarity with exact case-insensitive required-skill coverage, showing matched skills, missing-skill gaps, upskilling links, duration, and deadline.
-- **Placement Readiness Score:** transparent weighted calculation — résumé evidence (40%), distinct skills (35%), and application activity (25%).
-- End-to-end application tracker, persistent notifications, and read-only faculty-issued certificates.
+- Registration with `@raisoni.net` validation; login stays gated until a faculty coordinator approves the request.
+- Student profile form synced with faculty verification records.
+- PDF/DOCX resume upload (max 5 MB, ZIP-bomb check for `.docx`) using `pypdf` and `python-docx`.
+- Word-boundary skill extraction + manual skill tagging.
+- **Hybrid AI Recommendations:** ranks approved opportunities by blending `50%` exact case-insensitive skill coverage and `50%` semantic cosine similarity from `all-MiniLM-L6-v2` (quantized ONNX INT8 in production, with PyTorch, HF Inference API, and TF-IDF cosine fallbacks).
+- **Readiness Score:** calculated from resume evidence (`40%`), distinct skills (`35%`), and application count (`25%`).
+- Application status tracker, notifications, and read-only faculty-verified certificates.
 
 ### Faculty / T&P Portal (`/faculty/login`)
-- Role-based JWT login (with optional TOTP MFA via `django-otp`) and admin-activated signup (`MODERATOR` default).
-- Student verification queue (approve/reject/flag + single-use 15-minute password-setup tokens).
-- Live application review stream with department, session, and term filtering.
-- Partner organization directory (create/edit/verify/reject/suspend).
-- Opportunity management (create, approve/reject, delete, **bulk CSV import**).
-- Database-backed certificate issuance & verification (resolves student roll numbers/emails to UUIDs).
-- Placement analytics dashboard (live funnel & real per-student cohort skill-gap chart) + downloadable **PDF (ReportLab)** and **Excel (OpenPyXL)** accreditation reports.
-- Audit log entries (`AuditLogEntry`) written for mutating verification, organization, opportunity, certificate, and export actions.
+- JWT login (`SimpleJWT`) with optional TOTP MFA (`django-otp`).
+- Student verification queue with single-use 15-minute password-setup tokens.
+- Live application review table with department, session, and term filtering.
+- Partner organization directory, opportunity CRUD + bulk CSV import, and certificate upload/verification.
+- Live funnel & cohort skill-gap charts + downloadable PDF (`reportlab`) and Excel (`openpyxl`) reports.
+- Audit log entries (`AuditLogEntry`) saved for verification and approval actions.
 
-### Super Admin Console (`/login/admin`)
-- Protected by server-configured `ADMIN_SECRET_KEY` (constant-time check) and password-hash-bound JWTs (password resets immediately revoke existing admin sessions).
-- Live system telemetry across students, faculty, opportunities, applications, and pending verifications.
-- Universal user directory with prefixed IDs (`STU-` / `FAC-`) for safe suspend/activate/delete actions.
-- Override controls for pending organizations and opportunities (student access approvals always remain faculty-reviewed).
+### Admin Portal (`/login/admin`)
+- Protected by server-configured `ADMIN_SECRET_KEY` (constant-time check) and `is_staff=True`.
+- System counts overview, student/faculty suspend/activate/delete actions (`STU-*` / `FAC-*`), and organization/opportunity overrides. Student verification approvals remain restricted to faculty.
 
 ---
 
-## Tech Stack
+## Local Setup
 
-- **Frontend:** React 19, Vite 8, React Router 7, Axios, Bootstrap 5, Recharts, Lucide React
-- **Backend:** Python 3.10–3.13, Django 5/6, Django REST Framework, SimpleJWT, `django-otp`, `django-cors-headers`, WhiteNoise
-- **AI / NLP:** `sentence-transformers` (`all-MiniLM-L6-v2`, CPU, `local_files_only=True`), `pypdf`, `python-docx`
-- **Reports & Storage:** ReportLab (PDF), OpenPyXL (XLSX), unified Django ORM across SQLite (local default), PostgreSQL (`DATABASE_URL`, e.g. Supabase), or MySQL; Supabase private Storage REST API (with signed URLs) for resumes & certificates, falling back to local `MEDIA_ROOT` offline.
-
----
-
-## Local Quick Start
-
-### Prerequisites
-- Python 3.10+ (add to `PATH`)
-- Node.js 18+ (LTS)
-
-### 1. Backend Setup
+### 1. Backend
 ```bash
 cd STUFAC/backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-render.txt
 ```
 
-Copy `STUFAC/.env.example` to `STUFAC/backend/.env` and replace the placeholder secrets:
-```ini
-DJANGO_DEBUG=true
-DJANGO_SECRET_KEY=replace-with-a-long-random-secret-key
-ALLOWED_HOSTS=localhost,127.0.0.1
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-USE_SQLITE=true
-SAIOTAF_SQLITE_DB=saiotaf.sqlite3
-ADMIN_SECRET_KEY=replace-with-a-private-admin-access-key
-```
+Copy `STUFAC/.env.example` to `STUFAC/backend/.env` and set your local secrets (`DJANGO_SECRET_KEY`, `ADMIN_SECRET_KEY`, `USE_SQLITE=true`).
 
-Run migrations and seed **fictional demo data** (safe and idempotent — does not touch existing records):
 ```bash
 python manage.py migrate
 python manage.py seed_demo_data
 python manage.py runserver 8000
 ```
 
-> **Local AI model (`all-MiniLM-L6-v2`):** Place the model files under `STUFAC/backend/models/all-MiniLM-L6-v2` (or set `SAIOTAF_MODEL_DIR`). The backend loads the model with `local_files_only=True` for deterministic offline inference.
+> **Model files:** Place `all-MiniLM-L6-v2` (`tokenizer.json` + `onnx/model_quint8_avx2.onnx` or `onnx/model_qint8_arm64.onnx`) under `STUFAC/backend/models/all-MiniLM-L6-v2` (or run `build.sh` which fetches them automatically).
 
-### 2. Frontend Setup
+### 2. Frontend
 ```bash
 cd STUFAC/student-dashboard
 npm install --legacy-peer-deps
 npm run dev
 ```
 
-Open `http://localhost:5173` (optionally set `VITE_BACKEND_ORIGIN` in `STUFAC/student-dashboard/.env`).
+Open `http://localhost:5173`. Set `VITE_BACKEND_ORIGIN` in `STUFAC/student-dashboard/.env` if your backend runs on a different host.
 
 ---
 
-## Fictional Demo Accounts (After Running `seed_demo_data`)
+## Fictional Demo Accounts (`seed_demo_data`)
 
-These synthetic accounts are safe for recruiter walkthroughs and grant **no administrative or `is_staff` privileges** by default (`SEED_DEMO_ADMIN=false`). You can override defaults with `DEMO_STUDENT_PASSWORD` and `DEMO_FACULTY_PASSWORD`.
+Demo accounts are synthetic and have **no administrative (`is_staff`) privileges** (`SEED_DEMO_ADMIN=false` by default):
 
-| Portal | Route | Identifier | Default Demo Password | Role / State |
+| Portal | Route | Identifier | Password | State |
 | :--- | :--- | :--- | :--- | :--- |
 | **Student** | `/` | `student.demo@raisoni.net` | `DemoStudent!2026` | Approved (resume, skills, apps, cert) |
-| **Student** | `/` | `meera.demo@raisoni.net` | `DemoStudent!2026` | Approved (frontend profile) |
+| **Student** | `/` | `meera.demo@raisoni.net` | `DemoStudent!2026` | Approved |
 | **Student** | `/` | `rohan.demo@raisoni.net` | `DemoStudent!2026` | Pending faculty approval |
-| **Faculty** | `/faculty/login` | `FAC-DEMO-01` | `DemoFaculty!2026` | `MODERATOR` (non-admin, `is_staff=False`) |
-| **Faculty** | `/faculty/login` | `FAC-DEMO-02` | `DemoFaculty!2026` | `MODERATOR` (non-admin, `is_staff=False`) |
-
-> Admin accounts are **not** seeded by default. For isolated local admin testing only, set `SEED_DEMO_ADMIN=true` and `DEMO_ADMIN_PASSWORD` before running `seed_demo_data`.
+| **Faculty** | `/faculty/login` | `FAC-DEMO-01` | `DemoFaculty!2026` | `MODERATOR` (`is_staff=False`) |
+| **Faculty** | `/faculty/login` | `FAC-DEMO-02` | `DemoFaculty!2026` | `MODERATOR` (`is_staff=False`) |
 
 ---
 
-## Testing & Verification
+## Tests & Build Checks
 
 ```bash
-# Backend checks & tests
 cd STUFAC/backend
 python manage.py check
 python manage.py test api --verbosity=2
 
-# Frontend lint & production build
-cd STUFAC/student-dashboard
+cd ../student-dashboard
 npm run lint
 npm run build
 ```
 
 ---
 
-## Public Deployment (₹0 Architecture & Setup)
+## Deployment Notes
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the complete guide, verified free-tier limits, and Supabase Storage setup.
-- **Frontend:** Deploy `STUFAC/student-dashboard` on **Vercel** (`vercel.json` is preconfigured for Vite SPA routing) with `VITE_BACKEND_ORIGIN`.
-- **Database & File Storage:** **Supabase** PostgreSQL (`DATABASE_URL` with `?sslmode=require`) + private Storage bucket (`saiotaf-files` via `SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY`).
-- **Backend + ML Container:** Deploy `STUFAC/backend/Dockerfile` (non-root UID `1000`, CPU-only PyTorch, offline `all-MiniLM-L6-v2`). Note that creating *new* Docker Spaces on Hugging Face personal free accounts generally requires PRO ($9/mo) — check [DEPLOYMENT.md](DEPLOYMENT.md) for strict ₹0 caveats and alternatives.
-
----
-
-## Repository Hygiene & Security Notes
-
-- `.gitignore` excludes `.env`, `*.sqlite3`, `*.db`, `media/`, `models/`, `staticfiles/`, and `*.zip` so secrets, real resumes, and large model weights are never pushed to GitHub.
-- Student passwords use Django's hashers and session tokens bind to the password hash, so resets invalidate old sessions. Same for Admin JWTs.
-- Student access requires active faculty review and cannot be bypassed via admin overrides.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel, Render (`render.yaml` + `requirements-render.txt`), Supabase PostgreSQL + private Storage (`saiotaf-files`), and Oracle Cloud ARM64 (`Dockerfile.oracle-arm64`) setup.

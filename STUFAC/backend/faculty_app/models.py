@@ -277,7 +277,7 @@ class StudentVerificationRequest(TimeStampedModel):
 
 
 # ---------------------------------------------------------------------------
-# Audit Log (cross-cutting, supports NFR-Auditability)
+# Audit Log for verification and approval actions
 # ---------------------------------------------------------------------------
 
 class AuditLogEntry(TimeStampedModel):

@@ -3,7 +3,6 @@ import re
 import time
 import random
 import jwt
-from abc import ABC, abstractmethod
 from api.models import StudentUser, StudentProfile, Resume, Application
 
 from django.conf import settings
@@ -16,52 +15,13 @@ from rest_framework.exceptions import PermissionDenied
 SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = "HS256"
 
-# ==========================================
-# 1. ABSTRACT BASE SERVICES (OOP Abstraction)
-# ==========================================
-
-class AbstractAuthService(ABC):
-    """Abstract interface defining user authentication contracts."""
-    
-    @abstractmethod
-    def authenticate_or_register(self, email: str, password: str) -> dict:
-        pass
-
-
-
-class AbstractNLPRecommendationEngine(ABC):
-    """Abstract interface for Semantic AI Matching & Recommendation Engine."""
-    
-    @abstractmethod
-    def extract_skills_from_text(self, text: str, filename: str) -> list:
-        pass
-
-    @abstractmethod
-    def calculate_compatibility(self, user_skills: list, required_skills: list) -> dict:
-        pass
-
-    @abstractmethod
-    def generate_recommendations(self, user_skills: list, profile_text: str = "") -> list:
-        pass
-
-
-class AbstractPlacementReadinessService(ABC):
-    """Abstract interface for evaluating student readiness scores."""
-    
-    @abstractmethod
-    def calculate_readiness_score(self, user_skills: list, student_email: str = None) -> dict:
-        pass
-
-
-# ==========================================
-# 2. CONCRETE IMPLEMENTATIONS (Encapsulation)
-# ==========================================
-
 def _is_valid_domain(email: str) -> bool:
     e = email.lower().strip()
     return e.count("@") == 1 and bool(e.split("@")[0]) and e.endswith("@raisoni.net")
 
-class StudentAuthService(AbstractAuthService):
+
+class StudentAuthService:
+    """Handles institutional student login and JWT issuance."""
     def authenticate_or_register(self, email: str, password: str) -> dict:
         if not _is_valid_domain(email):
             raise ValueError("Invalid institutional email. Must be an official college domain email (e.g. @raisoni.net)")
@@ -91,7 +51,8 @@ class StudentAuthService(AbstractAuthService):
         token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
         return {"status": "success", "student_id": f"STU{u_id}", "token": token}
 
-class SentenceBertRecommendationEngine(AbstractNLPRecommendationEngine):
+class SentenceBertRecommendationEngine:
+    """Matches student skills and resume text against approved opportunities."""
     SKILLS_TAXONOMY = [
         ("Python", "Programming"), ("JavaScript", "Programming"), ("TypeScript", "Programming"),
         ("Java", "Programming"), ("C++", "Programming"), ("C", "Programming"),
@@ -193,7 +154,8 @@ class SentenceBertRecommendationEngine(AbstractNLPRecommendationEngine):
         return results
 
 
-class PlacementReadinessService(AbstractPlacementReadinessService):
+class PlacementReadinessService:
+    """Computes a weighted placement readiness score from resume, skills, and applications."""
     def calculate_readiness_score(self, user_skills: list, student_email: str = None) -> dict:
         resume_obj = None
         app_count = 0
@@ -245,10 +207,6 @@ class PlacementReadinessService(AbstractPlacementReadinessService):
         }
 
 
-# ==========================================
-# 3. SINGLETON INSTANCES / FACTORY PATTERN
-# ==========================================
-
-auth_service: AbstractAuthService = StudentAuthService()
-nlp_recommendation_engine: AbstractNLPRecommendationEngine = SentenceBertRecommendationEngine()
-readiness_service: AbstractPlacementReadinessService = PlacementReadinessService()
+auth_service = StudentAuthService()
+nlp_recommendation_engine = SentenceBertRecommendationEngine()
+readiness_service = PlacementReadinessService()

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GraduationCap, Mail, Lock, User, Hash, AlertCircle, ArrowRight, CheckCircle2, X } from 'lucide-react';
+import { GraduationCap, Mail, Lock, User, Hash, AlertCircle, ArrowRight, X } from 'lucide-react';
 
 export default function AuthModal({ onLoginSuccess, onClose, defaultRegister = false }) {
   const [isRegister, setIsRegister] = useState(defaultRegister);

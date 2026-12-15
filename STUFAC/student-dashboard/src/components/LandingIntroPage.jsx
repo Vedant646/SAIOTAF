@@ -5,9 +5,8 @@ import {
   BrainCircuit, 
   Award, 
   ShieldCheck, 
-  GraduationCap, 
+  GraduationCap,
   LogIn,
-  UserPlus,
   Sun,
   Moon,
   Shield,
@@ -15,7 +14,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-export default function LandingIntroPage({ onOpenLogin, onOpenRegister }) {
+export default function LandingIntroPage({ onOpenLogin }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
 
   useEffect(() => {

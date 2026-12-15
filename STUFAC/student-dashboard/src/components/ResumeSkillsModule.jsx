@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Upload, Sparkles, Plus, Trash2, CheckCircle, RefreshCw, AlertCircle, FileCode, Eye, Download, X, ExternalLink } from 'lucide-react';
+import { FileText, Upload, Sparkles, Plus, Trash2, CheckCircle, RefreshCw, FileCode, Eye, Download, X, ExternalLink } from 'lucide-react';
 
 export default function ResumeSkillsModule({ resume = {}, skills = [], onUploadResume, onAddSkill, onRemoveSkill, onDeleteResume }) {
   const [dragActive, setDragActive] = useState(false);

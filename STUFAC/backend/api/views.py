@@ -42,8 +42,6 @@ def create_token(email: str, user_id: int, password_hash: str) -> str:
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-DYNAMIC_SKILLS = []
-
 def get_student_email_from_request(request):
     auth_header = request.headers.get('Authorization', '')
     if auth_header.startswith('Bearer '):

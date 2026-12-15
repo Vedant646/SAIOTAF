@@ -2,7 +2,7 @@
  * SAIOTAF - Faculty & Moderator Module
  * Route guard: redirects to /faculty/login if no valid JWT is present.
  * (Server-side permission classes remain the real enforcement boundary --
- * this exists purely for UX, per NFR-Security guidance against relying on
+ * this exists purely for UX; backend APIs still enforce role checks on every request.
  * frontend checks alone.)
  */
 

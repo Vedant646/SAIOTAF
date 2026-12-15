@@ -2,8 +2,8 @@
 SAIOTAF - Faculty & Moderator Module
 Role-Based Access Control (RBAC) permission classes.
 
-These enforce FR-FAC-01 (secure, role-scoped access) at the API layer --
-never trust frontend route-guarding alone (NFR-Security).
+These enforce role-scoped access (FR-FAC-01) at the API layer --
+never trust frontend route-guarding alone.
 """
 
 from rest_framework.permissions import BasePermission, SAFE_METHODS
