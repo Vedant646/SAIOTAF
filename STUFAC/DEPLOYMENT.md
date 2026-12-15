@@ -15,9 +15,9 @@ Recommended zero-cost portfolio architecture:
 | **Vercel Hobby** | 100 GB Fast Data Transfer/mo, 10 GB Fast Origin Transfer/mo, 1M CDN requests/mo, 100 deploys/day, 1 concurrent build | **Personal, non-commercial use only.** Hard pause on cap (no overage billing). |
 | **Hugging Face Spaces (`CPU basic`)** | 2 vCPU, **16 GB RAM**, 50 GB disk, $0/hr, sleeps after 48h inactivity, ephemeral container disk | **Policy caveat:** Creating *new* Docker or Gradio compute Spaces on personal free accounts generally requires a **PRO subscription ($9/mo)** (Static Spaces stay free). Check your account before relying on HF Docker at ₹0. |
 
-### Strict ₹0 Backend Alternatives (If HF Docker Prompts for PRO)
-1. **Oracle Cloud Always Free (Ampere A1 / AMD Micro):** Requires card verification ($0 charge) and regional availability, runs `Dockerfile` directly with persistent memory for `torch` + `all-MiniLM-L6-v2`.
-2. **Render Free Web Service (512 MB RAM, 0.1 vCPU, 750 hrs/mo, 15-min sleep, no CC):** Free without a card, **but** 512 MB RAM is too small to load local PyTorch + `all-MiniLM-L6-v2` reliably unless embeddings are moved to an external inference API (not changed in this repo).
+### Strict ₹0 Backend Alternatives (If Needed)
+1. **Render Free (512 MB RAM, no card):** Runs Django + **Quantized ONNX INT8 `all-MiniLM-L6-v2`** (`onnxruntime` + `tokenizers`, no PyTorch; ~135 MB RSS) via `render.yaml` + `requirements-render.txt` + `build.sh`.
+2. **Oracle Cloud Always Free (ARM64 Ampere A1 / Micro):** Requires card verification ($0 charge) and regional availability. Build and run `STUFAC/backend/Dockerfile.oracle-arm64` on `linux/arm64` (automatically downloads `onnx/model_qint8_arm64.onnx` and uses ARM64-native wheels for `onnxruntime`, `tokenizers`, `numpy`, and `psycopg2-binary`).
 
 ---
 

@@ -1,0 +1,33 @@
+# ARM64-compatible container for Oracle Cloud Always Free (Ampere A1) or x86_64 Docker hosts.
+# Uses quantized ONNX Runtime (model_qint8_arm64.onnx on aarch64) with zero PyTorch dependency (~135 MB RSS).
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000 \
+    HOME=/home/appuser \
+    SEED_DEMO_ADMIN=false \
+    SAIOTAF_MODEL_DIR=/app/models/all-MiniLM-L6-v2
+
+RUN useradd -m -u 1000 appuser
+
+WORKDIR /app
+
+COPY requirements-render.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements-render.txt
+
+RUN python -c "import platform, urllib.request; from pathlib import Path; arch = platform.machine().lower(); onnx_rel = 'onnx/model_qint8_arm64.onnx' if arch in ('aarch64', 'arm64') else 'onnx/model_quint8_avx2.onnx'; base = 'https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main'; d = Path('/app/models/all-MiniLM-L6-v2'); (d / 'onnx').mkdir(parents=True, exist_ok=True); [urllib.request.urlretrieve(f'{base}/{r}', d / r) for r in ('tokenizer.json', onnx_rel)]"
+
+COPY --chown=appuser:appuser . .
+
+RUN mkdir -p /app/media /app/staticfiles \
+    && chown -R appuser:appuser /app/media /app/staticfiles /app/models
+
+USER appuser
+
+RUN DJANGO_SECRET_KEY=build-only-placeholder DJANGO_DEBUG=true python manage.py collectstatic --noinput
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "python manage.py migrate --noinput && if [ \"$AUTO_SEED_DEMO\" = \"true\" ]; then python manage.py seed_demo_data; fi && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 1 --timeout 120"]

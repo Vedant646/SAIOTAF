@@ -1,4 +1,4 @@
-# Lightweight Render Free (512 MB RAM) requirements — excludes local PyTorch/Sentence-BERT.
+# Lightweight PyTorch-free production requirements (~135 MB RSS with ONNX INT8 SBERT).
 Django>=5.0,<6.1
 djangorestframework>=3.14.0
 djangorestframework-simplejwt>=5.3.0
@@ -10,6 +10,11 @@ python-dotenv>=1.0.0
 psycopg2-binary>=2.9.9
 PyMySQL>=1.1.0
 cryptography>=41.0.0
+
+# PyTorch-free Quantized Sentence-BERT Inference
+onnxruntime>=1.19.0
+tokenizers>=0.20.0
+numpy>=1.26.0
 
 reportlab>=4.0.0
 pypdf>=3.17.0

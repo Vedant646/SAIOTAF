@@ -4,6 +4,7 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import re
 from urllib import error as urllib_error
 from urllib import request as urllib_request
@@ -11,11 +12,82 @@ from urllib import request as urllib_request
 from django.conf import settings
 
 
+def _resolve_model_dir() -> Path:
+    return Path(os.environ.get("SAIOTAF_MODEL_DIR", Path(settings.BASE_DIR) / "models" / "all-MiniLM-L6-v2"))
+
+
+def _resolve_onnx_path(model_dir: Path) -> Path | None:
+    machine = platform.machine().lower()
+    if machine in ("aarch64", "arm64"):
+        candidates = [
+            "onnx/model_qint8_arm64.onnx",
+            "onnx/model_quint8_avx2.onnx",
+            "onnx/model.onnx",
+            "model.onnx",
+        ]
+    else:
+        candidates = [
+            "onnx/model_quint8_avx2.onnx",
+            "onnx/model_qint8_avx512_vnni.onnx",
+            "onnx/model_qint8_avx512.onnx",
+            "onnx/model_qint8_arm64.onnx",
+            "onnx/model.onnx",
+            "model.onnx",
+        ]
+    for rel in candidates:
+        candidate = model_dir / rel
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+@lru_cache(maxsize=1)
+def get_onnx_encoder():
+    import numpy as np
+    import onnxruntime as ort
+    from tokenizers import Tokenizer
+
+    model_dir = _resolve_model_dir()
+    onnx_path = _resolve_onnx_path(model_dir)
+    tokenizer_path = model_dir / "tokenizer.json"
+    if onnx_path is None or not tokenizer_path.is_file():
+        raise FileNotFoundError(f"ONNX SBERT files missing under {model_dir}")
+
+    tokenizer = Tokenizer.from_file(str(tokenizer_path))
+    tokenizer.enable_truncation(max_length=256)
+    tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 1
+    opts.inter_op_num_threads = 1
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+
+    session = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
+    input_names = {inp.name for inp in session.get_inputs()}
+    is_quantized = "qint8" in onnx_path.name or "quint8" in onnx_path.name
+    label = "Sentence-BERT · all-MiniLM-L6-v2 (ONNX INT8)" if is_quantized else "Sentence-BERT · all-MiniLM-L6-v2 (ONNX)"
+
+    def encode(texts: list[str]):
+        encs = tokenizer.encode_batch(texts)
+        input_ids = np.array([e.ids for e in encs], dtype=np.int64)
+        attention_mask = np.array([e.attention_mask for e in encs], dtype=np.int64)
+        feed = {"input_ids": input_ids, "attention_mask": attention_mask}
+        if "token_type_ids" in input_names:
+            feed["token_type_ids"] = np.array([e.type_ids for e in encs], dtype=np.int64)
+        token_emb = session.run(None, feed)[0]
+        mask = attention_mask[:, :, None].astype(np.float32)
+        pooled = (token_emb * mask).sum(axis=1) / np.clip(mask.sum(axis=1), 1e-9, None)
+        norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+        return pooled / np.clip(norms, 1e-9, None)
+
+    return encode, label
+
+
 @lru_cache(maxsize=1)
 def get_encoder():
     from sentence_transformers import SentenceTransformer
-    path = os.environ.get("SAIOTAF_MODEL_DIR", Path(settings.BASE_DIR) / "models" / "all-MiniLM-L6-v2")
-    return SentenceTransformer(str(path), device="cpu", local_files_only=True)
+    return SentenceTransformer(str(_resolve_model_dir()), device="cpu", local_files_only=True)
 
 
 def _hf_inference_similarities(profile_text: str, descriptions: list[str]) -> list[float] | None:
@@ -85,18 +157,24 @@ def rank_opportunities(profile_text, opportunities):
     ]
 
     similarities = None
-    model_source = "Sentence-BERT · all-MiniLM-L6-v2"
+    model_source = "Sentence-BERT · all-MiniLM-L6-v2 (ONNX INT8)"
     try:
-        embeddings = get_encoder().encode([profile_text, *descriptions], normalize_embeddings=True)
+        encode_fn, model_source = get_onnx_encoder()
+        embeddings = encode_fn([profile_text, *descriptions])
         similarities = [float(s) for s in (embeddings[1:] @ embeddings[0])]
-    except (ImportError, OSError):
-        hf_sims = _hf_inference_similarities(profile_text, descriptions)
-        if hf_sims is not None:
-            similarities = hf_sims
-            model_source = "Sentence-BERT · all-MiniLM-L6-v2 (HF API)"
-        else:
-            similarities = _tfidf_similarities(profile_text, descriptions)
-            model_source = "TF-IDF Cosine Similarity (lightweight)"
+    except (ImportError, OSError, FileNotFoundError):
+        try:
+            embeddings = get_encoder().encode([profile_text, *descriptions], normalize_embeddings=True)
+            similarities = [float(s) for s in (embeddings[1:] @ embeddings[0])]
+            model_source = "Sentence-BERT · all-MiniLM-L6-v2"
+        except (ImportError, OSError):
+            hf_sims = _hf_inference_similarities(profile_text, descriptions)
+            if hf_sims is not None:
+                similarities = hf_sims
+                model_source = "Sentence-BERT · all-MiniLM-L6-v2 (HF API)"
+            else:
+                similarities = _tfidf_similarities(profile_text, descriptions)
+                model_source = "TF-IDF Cosine Similarity (lightweight)"
 
     for item, similarity in zip(opportunities, similarities):
         semantic_score = round(100 * max(0.0, min(1.0, float(similarity))))

@@ -252,16 +252,22 @@ class StudentApprovalFlow(TransactionTestCase):
             },
         ]
 
-        # Lightweight TF-IDF fallback when sentence-transformers is absent and no HF token is set
+        # 1. Quantized ONNX SBERT primary engine (without PyTorch)
+        opps_onnx = [dict(o) for o in sample_opps]
+        semantic.rank_opportunities("Python Django React web developer", opps_onnx)
+        self.assertGreater(opps_onnx[0]["semantic_score"], opps_onnx[1]["semantic_score"])
+        self.assertIn("ONNX", opps_onnx[0]["model_source"])
+
+        # 2. Lightweight TF-IDF fallback when both ONNX and PyTorch are unavailable and no HF token is set
         opps_tfidf = [dict(o) for o in sample_opps]
-        with patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.dict("os.environ", {"HF_API_TOKEN": "", "HUGGINGFACEHUB_API_TOKEN": ""}):
+        with patch.object(semantic, "get_onnx_encoder", side_effect=ImportError("no ort")), patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.dict("os.environ", {"HF_API_TOKEN": "", "HUGGINGFACEHUB_API_TOKEN": ""}):
             semantic.rank_opportunities("Python Django React web developer", opps_tfidf)
         self.assertGreater(opps_tfidf[0]["semantic_score"], opps_tfidf[1]["semantic_score"])
         self.assertIn("TF-IDF", opps_tfidf[0]["model_source"])
 
-        # HF Inference API fallback when HF_API_TOKEN is set
+        # 3. HF Inference API fallback when HF_API_TOKEN is set
         opps_hf = [dict(o) for o in sample_opps]
-        with patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.object(semantic, "_hf_inference_similarities", return_value=[0.91, 0.12]):
+        with patch.object(semantic, "get_onnx_encoder", side_effect=ImportError("no ort")), patch.object(semantic, "get_encoder", side_effect=ImportError("no torch")), patch.object(semantic, "_hf_inference_similarities", return_value=[0.91, 0.12]):
             semantic.rank_opportunities("Python Django React", opps_hf)
         self.assertEqual(opps_hf[0]["semantic_score"], 91)
         self.assertEqual(opps_hf[1]["semantic_score"], 12)
