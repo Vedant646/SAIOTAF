@@ -70,18 +70,9 @@ Set these environment variables / secrets on your backend host (never commit the
 
 ---
 
-## 4. Recruiter Demo Accounts (Non-Admin Only)
+## 4. Recruiter Demo
 
-When `AUTO_SEED_DEMO=true` runs `python manage.py seed_demo_data` with `SEED_DEMO_ADMIN=false`, only fictional **non-admin** accounts are created:
-- **Student (Approved):** `student.demo@raisoni.net` / `DemoStudent!2026`
-- **Student (Approved):** `meera.demo@raisoni.net` / `DemoStudent!2026`
-- **Student (Pending approval):** `rohan.demo@raisoni.net` / `DemoStudent!2026`
-- **Faculty (`MODERATOR`, `is_staff=False`):** `FAC-DEMO-01` / `DemoFaculty!2026`
-- **Faculty (`MODERATOR`, `is_staff=False`):** `FAC-DEMO-02` / `DemoFaculty!2026`
-
-No admin/staff account is seeded unless `SEED_DEMO_ADMIN=true` is explicitly enabled locally.
-
----
+Use the project walkthrough video to show the student and faculty views. Do not publish shared account credentials or seed shared demo accounts into production.
 
 ## 5. Git First Commit & Push
 
