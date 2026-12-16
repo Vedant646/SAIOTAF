@@ -58,13 +58,9 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-## Demo Accounts (Fictional Test Data)
+## Demo and Local Testing
 
-| Portal | Route | Login ID | Password |
-| :--- | :--- | :--- | :--- |
-| **Student (Approved)** | `/` | `student.demo@raisoni.net` | `DemoStudent!2026` |
-| **Student (Approved)** | `/` | `meera.demo@raisoni.net` | `DemoStudent!2026` |
-| **Faculty (Moderator)** | `/faculty/login` | `FAC-DEMO-01` | `DemoFaculty!2026` |
+Use the project walkthrough video to see the student and faculty views. For local testing only, seed fictional data in an isolated local database. Do not expose demo credentials from a live deployment.
 
 ## Tests
 
