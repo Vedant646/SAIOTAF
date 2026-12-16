@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 from .models import StudentUser
+from faculty_app.demo_accounts import is_demo_faculty
 
 
 def faculty_decision(email):
@@ -56,8 +57,11 @@ def portal_access(kind):
                     identity = JWTAuthentication().authenticate(request)
                 except AuthenticationFailed:
                     identity = None
-                if identity and getattr(getattr(identity[0], "faculty_profile", None), "is_active", False):
-                    return handler(request, *args, **kwargs)
+                if identity:
+                    user = identity[0]
+                    profile = getattr(user, "faculty_profile", None)
+                    if user.is_active and profile and profile.is_active and not is_demo_faculty(user, profile):
+                        return handler(request, *args, **kwargs)
             return Response({"detail": "Access denied."}, status=403)
         return guarded
     return decorate

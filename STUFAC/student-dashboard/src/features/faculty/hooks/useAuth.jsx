@@ -74,6 +74,7 @@ export function FacultyAuthProvider({ children }) {
         const { data } = await authApi.verifyMfa(mfaPending, otpCode);
         localStorage.setItem("saiotaf_access_token", data.access);
         localStorage.setItem("saiotaf_refresh_token", data.refresh);
+        if (data.user) localStorage.setItem("saiotaf_user", JSON.stringify(data.user));
         setIsAuthenticated(true);
         setMfaPending(null);
       } catch (err) {

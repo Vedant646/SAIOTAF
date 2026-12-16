@@ -8,6 +8,7 @@ never trust frontend route-guarding alone.
 
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from .models import Faculty
+from .demo_accounts import is_demo_faculty
 
 
 class IsFacultyUser(BasePermission):
@@ -17,6 +18,9 @@ class IsFacultyUser(BasePermission):
 
     def has_permission(self, request, view):
         profile = getattr(request.user, 'faculty_profile', None)
+        if profile and is_demo_faculty(request.user, profile):
+            self.message = "This demo account cannot access live records."
+            return False
         return bool(request.user.is_authenticated and request.user.is_active and profile and profile.is_active)
 
 

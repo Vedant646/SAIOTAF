@@ -30,6 +30,7 @@ from django.db import transaction
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.permissions import IsAdminUser
 from .models import Faculty
+from .demo_accounts import is_demo_faculty
 
 
 class MFAToken(AccessToken):
@@ -53,10 +54,11 @@ def _issue_tokens(user) -> dict:
     access_token["first_name"] = user.first_name
     access_token["last_name"] = user.last_name
     
-    faculty_role = "Faculty"
-    if hasattr(user, "faculty_profile") and user.faculty_profile:
-        faculty_role = user.faculty_profile.role
+    profile = getattr(user, "faculty_profile", None)
+    faculty_role = profile.role if profile else "Faculty"
+    demo = is_demo_faculty(user, profile)
     access_token["role"] = faculty_role
+    access_token["demo"] = demo
 
     return {
         "access": str(access_token),
@@ -65,7 +67,8 @@ def _issue_tokens(user) -> dict:
             "username": user.username,
             "first_name": user.first_name,
             "last_name": user.last_name,
-            "role": faculty_role
+            "role": faculty_role,
+            "demo": demo,
         }
     }
 
