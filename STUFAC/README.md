@@ -60,19 +60,9 @@ Open `http://localhost:5173`. Set `VITE_BACKEND_ORIGIN` in `STUFAC/student-dashb
 
 ---
 
-## Fictional Demo Accounts (`seed_demo_data`)
+## Demo and Local Testing
 
-Demo accounts are synthetic and have **no administrative (`is_staff`) privileges** (`SEED_DEMO_ADMIN=false` by default):
-
-| Portal | Route | Identifier | Password | State |
-| :--- | :--- | :--- | :--- | :--- |
-| **Student** | `/` | `student.demo@raisoni.net` | `DemoStudent!2026` | Approved (resume, skills, apps, cert) |
-| **Student** | `/` | `meera.demo@raisoni.net` | `DemoStudent!2026` | Approved |
-| **Student** | `/` | `rohan.demo@raisoni.net` | `DemoStudent!2026` | Pending faculty approval |
-| **Faculty** | `/faculty/login` | `FAC-DEMO-01` | `DemoFaculty!2026` | `MODERATOR` (`is_staff=False`) |
-| **Faculty** | `/faculty/login` | `FAC-DEMO-02` | `DemoFaculty!2026` | `MODERATOR` (`is_staff=False`) |
-
----
+Use the project walkthrough video to see the student and faculty views. For local testing only, seed fictional data in an isolated local database. Do not expose demo credentials from a live deployment.
 
 ## Tests & Build Checks
 
