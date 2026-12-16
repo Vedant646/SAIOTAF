@@ -60,7 +60,7 @@ npm run dev
 
 ## Demo and Local Testing
 
-Try the [interactive demo](https://saiotaf.vercel.app/demo) to explore both roles with fictional records. It does not require a login and cannot update live data. For local testing only, seed fictional data in an isolated local database. Do not expose demo credentials from a live deployment.
+Use the project walkthrough video to see the student and faculty views. For local testing only, seed fictional data in an isolated local database. Do not expose demo credentials from a live deployment.
 
 ## Tests
 

@@ -17,7 +17,6 @@ import { apiService } from './services/api';
 
 // User's Pre-developed Faculty Module Components & Provider
 const FacultyRoutes = lazy(() => import('./features/faculty/routes/FacultyRoutes'));
-const PublicDemo = lazy(() => import('./components/PublicDemo'));
 import { FacultyAuthProvider } from './features/faculty/hooks/useAuth';
 
 function StudentDashboardApp() {
@@ -377,7 +376,6 @@ export default function App() {
           <Route path="/student/*" element={<StudentDashboardApp />} />
           <Route path="/forgot-password" element={<StudentForgotPasswordPage />} />
           <Route path="/faculty/*" element={<FacultyRoutes />} />
-          <Route path="/demo" element={<PublicDemo />} />
           <Route path="/login/admin" element={<AdminLogin />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
         </Routes></Suspense>
